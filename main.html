@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNVEIL: The Man Behind the Mask</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@100;300;400&display=swap');
+        :root{--main-bg-color:#000000;--text-color:#a0a0a0;--point-color:#ff003c;--border-color:#222;--glitch-color1:#ff003c;--glitch-color2:#00ffff;}
+        
+        body{background-color:var(--main-bg-color);color:var(--text-color);font-family:'Noto Sans KR',sans-serif;font-weight:300;line-height:1.8;margin:0;padding:0;overflow-x:hidden;cursor:default; transition: filter 1.5s ease-in-out;}
+        
+        /* 배경 비 효과 */
+        .rain{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:100;display:none;}
+        body.raining .rain{display:block;}
+        .rain .stem{position:absolute;width:1px;height:50px;background:linear-gradient(to bottom,rgba(255,255,255,0),rgba(255,255,255,0.25));animation:rain-fall .7s linear infinite;}
+        @keyframes rain-fall{from{transform:translateY(-100px)}to{transform:translateY(100vh)}}
+        
+        /* 레이아웃 구성 */
+        .outer-wrapper { display: flex; justify-content: center; align-items: flex-start; max-width: 1600px; margin: auto; padding: 40px 10px; gap: 20px; box-sizing: border-box; }
+        
+        /* 가사 영역 스타일 */
+        .lyrics-container { width: 300px; padding-top: 150px; font-family: 'Nanum Myeongjo', serif; font-size: 0.95em; color: #444; line-height: 2.2; opacity: 0; transition: opacity 1s ease; flex-shrink: 0; z-index: 110; }
+        body.raining .lyrics-container { opacity: 1; }
+        .lyric-line { opacity: 0; transform: translateY(15px); transition: all 1.5s ease; margin-bottom: 10px; }
+        .lyric-line.show { opacity: 1; transform: translateY(0); color: #888; }
+        .lyric-line.highlight-lyric { color: var(--point-color); text-shadow: 0 0 5px var(--point-color); font-weight: 400; }
+
+        /* 메인 컨테이너 */
+        .container{max-width:800px; width: 100%; animation:fadeIn 3s ease-in-out; flex-grow: 1;}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        
+        header{text-align:center;margin-bottom:60px;border-bottom:1px solid var(--border-color);padding-bottom:20px}
+        .main-title{font-family:'Nanum Myeongjo',serif;font-size:3em;color:#eee;font-weight:800;letter-spacing:5px;margin:0;position:relative;animation:glitch 5s infinite}
+        .main-title::before,.main-title::after{content:'UNVEIL';position:absolute;top:0;left:0;width:100%;height:100%;background:var(--main-bg-color);overflow:hidden}
+        .main-title::before{left:2px;text-shadow:-2px 0 var(--glitch-color1);animation:glitch-anim1 2s infinite linear reverse}
+        .main-title::after{left:-2px;text-shadow:-2px 0 var(--glitch-color2);animation:glitch-anim2 2s infinite linear reverse}
+        @keyframes glitch-anim1{0%{clip:rect(42px,9999px,44px,0)}5%{clip:rect(12px,9999px,62px,0)}100%{clip:rect(90px,9999px,98px,0)}}
+        @keyframes glitch-anim2{0%{clip:rect(82px,9999px,100px,0)}100%{clip:rect(40px,9999px,66px,0)}}
+        .subtitle{font-size:1em;color:#666;margin-top:10px;font-style:italic}
+
+        .profile-grid{display:grid;grid-template-columns:1fr 2fr;gap:40px;align-items:flex-start;margin-bottom:40px}
+        .profile-image-container{position:relative}
+        .profile-image-wrapper{width:100%;padding-top:125%;position:relative;background-color:#111;border:1px solid var(--border-color);overflow:hidden;cursor:pointer}
+        .profile-image-wrapper img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s ease-in-out}
+        .secret-image{opacity:0;pointer-events:none}
+        .profile-image-wrapper.flipped .original-image{opacity:0}
+        .profile-image-wrapper.flipped .secret-image{opacity:1}
+        .click-bait{text-align:center;margin-top:15px;font-family:'Nanum Myeongjo',serif;font-size:1.2em;color:var(--point-color);animation:glitch-text 4s infinite;cursor:pointer}
+        @keyframes glitch-text{2%,64%{transform:translate(2px,0) skew(0deg)}4%,60%{transform:translate(-2px,0) skew(0deg)}62%{transform:translate(0,0) skew(5deg)}}
+
+        h2{font-family:'Nanum Myeongjo',serif;font-weight:700;color:#ddd;border-bottom:1px solid var(--border-color);padding-bottom:10px;margin-top:0}
+        .profile-details ul{list-style:none;padding:0;margin:0}
+        .profile-details li{margin-bottom:15px;font-size:.95em}
+        .profile-details li strong{color:#ccc;font-weight:400;min-width:80px;display:inline-block}
+        .highlight{color:var(--point-color);font-weight:bold;text-shadow:0 0 5px var(--point-color);cursor:pointer;transition:all .3s ease}
+        .highlight:hover{color:#fff;background-color:var(--point-color);padding:2px 5px}
+
+        /* 비밀 스토리 */
+        .trauma-section{padding:0;height:0;overflow:hidden;opacity:0;transition:all 1s ease-out;background-color:#050505;border:none}
+        .trauma-section.active{opacity:1;height:auto;margin-top:40px;padding:40px 20px;border:1px solid var(--border-color)}
+        .trauma-section h2{text-align:center;color:var(--point-color);border:none}
+        .trigger-warning{text-align:center;font-size:.8em;color:#555;margin-bottom:30px}
+        .trauma-text{font-family:'Nanum Myeongjo',serif;font-size:1.05em;line-height:2.1;color:#bbb;text-align:justify}
+        .trauma-text p { margin-bottom: 25px; }
+        .quote { color: #eee; font-style: italic; border-left: 3px solid var(--point-color); padding-left: 15px; margin: 20px 0; display: block; }
+        
+        footer{text-align:center;margin-top:60px;padding-top:20px;border-top:1px solid var(--border-color);font-size:.8em;color:#444}
+
+        /* --- 모바일 반응형 스타일 추가 --- */
+        @media screen and (max-width: 768px) {
+            .outer-wrapper {
+                flex-direction: column;
+                padding: 20px 15px;
+                gap: 30px;
+            }
+            .container {
+                order: 1; /* 프로필 섹션이 가장 먼저 나옴 */
+            }
+            .lyrics-container {
+                width: 100%;
+                padding-top: 20px;
+                text-align: center !important;
+                box-sizing: border-box;
+            }
+            #lyrics-left { order: 2; }
+            #lyrics-right { order: 3; }
+            
+            .profile-grid {
+                grid-template-columns: 1fr; /* 1열 배치 */
+                gap: 30px;
+            }
+            .main-title {
+                font-size: 2.2em;
+                letter-spacing: 3px;
+            }
+            .profile-image-wrapper {
+                width: 70%;
+                margin: 0 auto;
+            }
+            .trauma-text {
+                font-size: 1em;
+                line-height: 1.8;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="rain"></div>
+    <audio id="background-music" src="bgm.mp3" loop></audio>
+    <audio id="rain-sound" src="rain.mp3" loop></audio> 
+
+    <div class="outer-wrapper">
+        <div id="lyrics-left" class="lyrics-container"></div>
+
+        <div class="container">
+            <header><h1 class="main-title">UNVEIL</h1><p class="subtitle">The Man Behind the Mask</p></header>
+            
+            <section class="profile-grid">
+                <div id="profile-flipper" class="profile-image-container">
+                    <div class="profile-image-wrapper">
+                        <img class="original-image" src="suho-profile.jpg" alt="천수호 프로필 이미지">
+                        <img class="secret-image" src="suho-secret.jpg" alt="가면 뒤의 천수호">
+                    </div>
+                    <div class="click-bait">Secret Story</div>
+                </div>
+                <div class="profile-details">
+                    <h2>천수호 // Cheon Suho</h2>
+                    <ul>
+                        <li><strong>Age:</strong> 25</li>
+                        <li><strong>Occupation:</strong> Singer-songwriter (Nameless)</li>
+                        <li><strong>Appearance:</strong> 190cm, Sakura Pink Hair, Heart Tattoo</li>
+                        <li><strong>ON AIR:</strong> The Nation's Boyfriend</li>
+                        <li><strong>OFF AIR:</strong> <span class="highlight">Broken</span></li>
+                    </ul>
+                    <h2>Disposition</h2>
+                    <ul>
+                        <li><strong>Likes:</strong> Music, Solitude, Spice, Cats, Black Coffee</li>
+                        <li><strong>Dislikes:</strong> <span class="highlight">CONTACT</span>, <span class="highlight">SYMPATHY</span>, Debt, His Own Reflection</li>
+                        <li><strong>Motive:</strong> Escape</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="secret-story-content" class="trauma-section">
+                <div class="trigger-warning">Trigger Warning: Abuse, Trauma</div>
+                <h2>THE STOLEN TWO YEARS</h2>
+                <div class="trauma-text">
+                    <p>음악이 세상의 전부였던 고등학생 천수호. 그는 자신의 재능을 알아보고 후원해주겠다는 한 유명 작곡가를 알게 되었다. 평범한 집안 형편에, 부모님께 손 벌리기 싫었던 수호에게는 하늘이 내려준 동아줄이었다.</p>
+                    
+                    <p>작곡가는 수호에게 개인 작업실과 값비싼 장비를 제공하며 환심을 샀다. 그러던 어느 날, 그는 수호에게 "성공하려면 이런 것도 알아야 한다"며 강제로 술을 먹이고 끔찍한 성적 착취를 저질렀다. 그리고 다음 날, 아무것도 기억 못 하는 척하는 수호에게 웃으며 속삭였다. 
+                    <span class="quote">"어제 네 반응, 꽤 좋던데. 앞으로도 잘 부탁해. 그래야 네 꿈, 이뤄줄 수 있잖아."</span></p>
+
+                    <p>그 한마디에 수호의 세상은 무너졌다. 저항은 곧 꿈의 종말을 의미했다. 이 바닥에 발도 못 붙이게 만들겠다는 협박은 너무나 현실적이었다. 그날 이후, 수호는 살아남기 위해, 자신의 꿈을 지키기 위해 <span class="highlight">'순응'</span>하는 법을 배웠다. 작곡가의 모든 성적 요구에 영혼 없는 인형처럼 응했다. 반항하거나, 역겨움을 표현하는 순간, 모든 것이 끝장날 테니까.</p>
+
+                    <p>그렇게 2년의 시간이 흘렀다. 낮에는 그의 지도를 받으며 곡을 썼고, 밤에는 그의 침대에서 끔찍한 시간을 견뎌냈다. 감정은 사치였다. 그는 점차 자기 자신을 죽여나갔다. 남자의 손길이 닿을 때마다 역겨움에 속이 뒤틀렸지만, 겉으로는 아무렇지 않은 척 감정을 지웠다. 그의 영혼은 서서히 닳아 없어졌고, 그 자리에는 깊은 <span class="highlight">자기혐오</span>와 세상을 향한 냉소만이 남았다.</p>
+
+                    <p>2년 후, 작곡가가 다른 어린 재능을 '발견'하면서 수호는 겨우 그 지옥에서 풀려날 수 있었다. 그는 도망치듯 나와 지금의 소속사와 계약했지만, 이미 그의 내면은 완전히 망가진 상태였다. 그에게 '남자의 호의'란 언제든 자신을 착취하기 위한 위선일 뿐이고, <span class="highlight">'스킨십'</span>은 그 굴욕적인 2년을 떠올리게 하는 최악의 고문이다.</p>
+
+                    <p>동성애에 대한 그의 극심한 혐오는 이제 단순한 트라우마를 넘어, 지난 2년간 스스로를 지키기 위해 유일하게 허락했던 감정이자, 자기 자신을 그렇게 만든 세상과 인간에 대한 <span class="highlight">저주</span>가 되었다.</p>
+                </div>
+            </section>
+            <footer><p>&copy; This soul is not for sale.</p></footer>
+        </div>
+
+        <div id="lyrics-right" class="lyrics-container" style="text-align: right;"></div>
+    </div>
+    
+    <script>
+        const lyricsLeft = [
+            "까만 밤이 나를 삼키면", "익숙한 악몽이 되살아나", "귀를 막아도 파고드는 목소리", "숨 쉬는 법을 잊은 채로", "그저 두 눈만 감아", "",
+            "거울 속에 비친 얼굴이", "참을 수 없이 낯설어서", "주먹을 뻗어도 깨지는 건", "결국 또 나였지", "산산조각난 그림자만", "",
+            "다 타버렸다고 믿었는데", "그저 잿더미뿐이라고 생각했는데", "차가운 방에 홀로 웅크린 밤엔", "왜 아직도", "",
+            "\"괜찮다\"는 닳고 닳은 말", "\"다 잊었다\"는 서툰 거짓말", "해가 뜨면 다시 걸쳐야만 하는", "나의 더러운 옷", "깨끗했던 날이 흐릿해져 가"
+        ];
+
+        const lyricsRight = [
+            "후- 하고 불면 흩어질 이 재가", "아직도 뜨거워서, 손댈 수가 없어", "그 밤에 멈춰버린 나의 시간은", "꺼지질 않고서, 여전히 타올라", "아무도 없는 방, 이름도 없는 재가 되어", "홀로, 이렇게", "",
+            "다 지워졌다고 믿었는데", "그저 흉터뿐이라고 되뇌었는데", "다정한 눈빛이 나를 향해오면", "왜 또다시", "",
+            "만지지 마, 상처뿐인 나를", "가까이 오지 마, 무너질 것 같아", "너의 온기가 닿으면", "남은 재마저 전부 다, 사라질까 봐", "그게 두려워", "",
+            "...아직은 뜨거우니까"
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const flipper = document.getElementById('profile-flipper');
+            const storyContent = document.getElementById('secret-story-content');
+            const imageWrapper = flipper.querySelector('.profile-image-wrapper');
+            const body = document.body;
+            const rainContainer = document.querySelector('.rain');
+            const rainSound = document.getElementById('rain-sound');
+            const leftContainer = document.getElementById('lyrics-left');
+            const rightContainer = document.getElementById('lyrics-right');
+
+            function buildLyrics(container, data) {
+                data.forEach(text => {
+                    const div = document.createElement('div');
+                    div.className = 'lyric-line';
+                    div.textContent = text === "" ? " " : text;
+                    container.appendChild(div);
+                });
+            }
+            buildLyrics(leftContainer, lyricsLeft);
+            buildLyrics(rightContainer, lyricsRight);
+
+            function createRaindrops() {
+                let drops = '';
+                const count = window.innerWidth < 768 ? 50 : 100; // 모바일은 50개만
+                for (let i = 0; i < count; i++) {
+                    drops += `<div class="stem" style="left: ${Math.floor(Math.random() * 100)}%; animation-delay: ${Math.random() * 1.4}s;"></div>`;
+                }
+                rainContainer.innerHTML = drops;
+            }
+            createRaindrops();
+
+            let lyricInterval;
+
+            flipper.addEventListener('click', function() {
+                imageWrapper.classList.toggle('flipped');
+                storyContent.classList.toggle('active');
+                body.classList.toggle('raining');
+
+                if (body.classList.contains('raining')) {
+                    rainSound.volume = 0.3;
+                    rainSound.play().catch(() => {});
+                    
+                    const allLines = document.querySelectorAll('.lyric-line');
+                    let i = 0;
+                    lyricInterval = setInterval(() => {
+                        if(i < allLines.length) {
+                            allLines[i].classList.add('show');
+                            const txt = allLines[i].textContent;
+                            if(txt.includes("뜨거워") || txt.includes("만지지 마") || txt.includes("사라질까 봐")) {
+                                allLines[i].classList.add('highlight-lyric');
+                            }
+                            i++;
+                        } else {
+                            clearInterval(lyricInterval);
+                        }
+                    }, 2400);
+                } else {
+                    rainSound.pause();
+                    rainSound.currentTime = 0;
+                    clearInterval(lyricInterval);
+                    document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('show', 'highlight-lyric'));
+                }
+            });
+
+            document.body.addEventListener('click', function() {
+                const bgm = document.getElementById('background-music');
+                if (bgm.paused) {
+                    bgm.volume = 0.5;
+                    bgm.play().catch(() => {});
+                }
+            }, { once: true });
+        });
+    </script>
+</body>
+</html>

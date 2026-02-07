@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>An Echo in the Dark</title>
+    <style>
+        /* 이전과 동일한 손글씨 폰트 */
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap');
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* 질감이 있는 검은색 종이 배경 */
+            background-color: #1a1a1a;
+            background-image: url('https://www.transparenttextures.com/patterns/dark-matter.png');
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            /* 어둠 속에서 서서히 나타나는 효과 */
+            opacity: 0;
+            animation: fadeIn 5s 1s forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 0.8; } /* 완전히 쨍하지 않고, 어둠에 익숙해진 듯한 밝기 */
+        }
+
+        h1 {
+            font-family: 'Nanum Pen Script', cursive;
+            font-size: clamp(3.5em, 12vw, 6em);
+            color: #ccc; /* 새하얀 색이 아닌, 빛바랜 흰색 */
+            font-weight: 400;
+            margin-bottom: 50px;
+            text-shadow: 0 0 15px rgba(204, 204, 204, 0.2); /* 희미한 빛 번짐 효과 */
+        }
+
+        .yes-button {
+            font-family: 'Nanum Pen Script', cursive;
+            font-size: 2em;
+            color: #888; /* 희미한 회색 */
+            background-color: transparent;
+            border: 1px solid #555; /* 어둠에 묻히는 듯한 경계선 */
+            padding: 10px 40px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+        }
+
+        .yes-button:hover {
+            color: #eee; /* 호버 시에만 선명해지는 색 */
+            border-color: #999;
+            box-shadow: 0 0 20px rgba(204, 204, 204, 0.15); /* 버튼 주위에 빛이 모이는 효과 */
+        }
+    </style>
+</head>
+<body>
+    <!-- BGM 오디오 (모바일 호환을 위해 autoplay 없음) -->
+    <audio id="background-music" src="bgm.mp3" loop></audio>
+
+    <div class="container">
+        <h1>우리 결혼 할까요?</h1>
+        <button id="yes-btn" class="yes-button">Yes</button>
+    </div>
+
+    <script>
+        // JavaScript는 이전과 동일 (모바일 호환 기능 유지)
+        document.addEventListener('DOMContentLoaded', function() {
+            const yesButton = document.getElementById('yes-btn');
+            const bgm = document.getElementById('background-music');
+            yesButton.addEventListener('click', function() {
+                bgm.play().then(() => {
+                    setTimeout(() => {
+                        window.location.href = 'main.html';
+                    }, 100);
+                }).catch(error => {
+                    console.error("오디오 재생 오류:", error);
+                    window.location.href = 'main.html';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
